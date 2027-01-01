@@ -1,0 +1,23 @@
+[
+ {
+  "id": "ir7-p40-pers-01",
+  "name": "Степан Разин",
+  "born_year": 1630,
+  "died_year": 1671,
+  "born_place": "донская станица Зимовейская",
+  "died_place": "Москва",
+  "paragraph": {
+   "num": "40-41",
+   "title": "Социальное противостояние в XVII в.",
+   "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/socialnoe-protivostoyanie-v-xvii-v"
+  },
+  "quotes": {
+   "born_year": "Степан Разин (1630—1671)",
+   "died_year": "Степан Разин (1630—1671)",
+   "born_place": "Степан Разин (1630—1671) родился в семье старых казаков в донской станице Зимовейской.",
+   "died_place": "Летом его привезли в Москву и казнили."
+  },
+  "status": "verified",
+  "review_note": "годы — из интервала жизни в «Историческом портрете»; место смерти: «привезли в Москву и казнили»"
+ }
+]

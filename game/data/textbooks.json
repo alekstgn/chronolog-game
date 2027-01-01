@@ -1,0 +1,58 @@
+[
+ {
+  "id": "ir6",
+  "grade": 6,
+  "title": "История России IX— первой трети XVI в. 6 класс",
+  "slug": "istoriya-rossii-ix-pervoy-treti-xvi-v",
+  "paragraph_count": 26
+ },
+ {
+  "id": "ir7",
+  "grade": 7,
+  "title": "История России в 1533 – конце XVII в. 7 класс",
+  "slug": "istoriya-rossii-v-1533-konce-xvii-v",
+  "paragraph_count": 29
+ },
+ {
+  "id": "ir8",
+  "grade": 8,
+  "title": "История России конца XVII — первой четверти XIX в. 8 класс",
+  "slug": "istoriya-rossii-konca-xvii-pervoy-chetverti-xix-v",
+  "paragraph_count": 35
+ },
+ {
+  "id": "ir9",
+  "grade": 9,
+  "title": "История России XIX—начала XX вв. 9 класс",
+  "slug": "istoriya-rossii-xix-nachala-xx-vv",
+  "paragraph_count": 35
+ },
+ {
+  "id": "ir11",
+  "grade": 11,
+  "title": "История России 11 класс",
+  "slug": "istoriya-rossii-2",
+  "paragraph_count": 35
+ },
+ {
+  "id": "ir10",
+  "grade": 10,
+  "title": "История России 10 класс",
+  "slug": "istoriya-rossii",
+  "paragraph_count": 35
+ },
+ {
+  "id": "spo1",
+  "grade": "СПО",
+  "title": "История России. 1914 – 1945 годы СПО",
+  "slug": "istoriya-rossii-1914-1945-gody",
+  "paragraph_count": 35
+ },
+ {
+  "id": "spo2",
+  "grade": "СПО",
+  "title": "История России. 1945 год – начало XXI века СПО",
+  "slug": "istoriya-rossii-1945-god-nachalo-xxi-veka",
+  "paragraph_count": 35
+ }
+]

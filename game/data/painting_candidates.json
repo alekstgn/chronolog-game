@@ -1,0 +1,65 @@
+[
+ {
+  "qid": "ir6-p07-02",
+  "bank_file": "pictures/21/COEv9zU5geGdqxJSAwYgMXAr9ys1qwaxJ9Ah4XUe.jpg",
+  "description": "«Крещение Руси». Фреска работы В. М. Васнецова.",
+  "page_url": "https://history.ru/read/articles/inostrannye-zaimstvovaniya-v-russkom-yazyke-neobhodimost-i-moda",
+  "basis": "Фреска В. М. Васнецова изображает Крещение Руси на Днепре — прямое свидетельство эпохи вопроса «Выбор веры»; правильный ответ (Царьград) картина и подпись не называют."
+ },
+ {
+  "qid": "ir6-p05-t1-03",
+  "bank_file": "pictures/51/g0kVtMoE3g8xFlh28g0SSoH3eiboCW90rSzULkF3.jpg",
+  "description": "Крещение Ольги. Худ. Сергей Кириллов",
+  "page_url": "https://history.ru/read/articles/istochniki-o-kreshchenii-olgi",
+  "basis": "Сюжет картины точно совпадает с вопросом (крещение княгини в Константинополе); христианское имя «Елена» картина не раскрывает — подпись показывается после ответа."
+ },
+ {
+  "qid": "ir6-p32-01",
+  "bank_file": "pictures/25/DQx2VIHBETmqg636hYusKBkml1vhLDmsjjSjfEvS.jpg",
+  "description": "Ф.А. Ивон «Куликовская битва». Большой Кремлёвский дворец",
+  "page_url": "https://history.ru/read/articles/kulikovskaia-bitva-event",
+  "basis": "Ф. А. Ивон, «Куликовская битва» (роспись Большого Кремлёвского дворца) — панорама боя на Куликовом поле, соответствует вопросу; ответ (Дмитрий Донской) подпись раскроет только после ответа."
+ },
+ {
+  "qid": "ir6-p32-01",
+  "bank_file": "pictures/25/JPmLVxoC88ftFRh5gDRWwKKv26HrpimBKl2pStil.jpg",
+  "description": "М.И. Авилов «Поединок Пересвета с Челубеем» (Поединок на Куликовом поле), 1943 год (@ Государственный Русский Музей)",
+  "page_url": "https://history.ru/read/articles/kulikovskaia-bitva-event",
+  "basis": "М. И. Авилов, «Поединок Пересвета с Челубеем» (1943) — альтернатива Ивону: узнаваемый сюжет начала битвы; проверит тестировщик (два кандидата на один вопрос)."
+ },
+ {
+  "qid": "ir7-p40-03",
+  "bank_file": "pictures/19/D0NmDMJKQ3MExpjaETyBYgX6VYnJT9BrTXaNmxyd.jpg",
+  "description": "Степан Разин. Художник В.И. Суриков, 1906 год.",
+  "page_url": "https://history.ru/read/articles/istoriya-obrazovaniya-rossii",
+  "basis": "В. И. Суриков, «Степан Разин» (1906, Русский музей) — каноническая картина с атаманом в струге; город, год и восстание до ответа не раскрывает."
+ },
+ {
+  "qid": "ir7-p40-03",
+  "bank_file": "pictures/36/XMQfzHtL1JbcS5Q8YCN8UKsCSyp1cUZ1X52cUxUI.jpg",
+  "description": "Взятие Астрахани казаками Степана Разина. С гравюры XVII века",
+  "page_url": "https://history.ru/read/articles/kaleydoskop-narodov-astrahanskaya-oblast",
+  "basis": "Гравюра XVII века «Взятие Астрахани казаками Степана Разина» — альтернатива Сурикову, подлинное «свидетельство эпохи»; слово «Разин» в подписи появится только после ответа."
+ },
+ {
+  "qid": "ir8-p04-t1-01",
+  "bank_file": "pictures/61/4E2hrQRq3EwFbOE2y8HVtGaiOBt8OAD5blUSDwob.jpg",
+  "description": "Портрет Петра I голландского живописца Яна Веникса. 1697. Государственный Эрмитаж, Санкт-Петербург",
+  "page_url": "https://history.ru/read/articles/bitva-pri-d-liesnoi-event",
+  "basis": "Портрет Петра I кисти голландца Яна Веникса (1697, Эрмитаж) — документальный портрет эпохы Великого посольства; город и имя «Мастер Питер» не раскрывает."
+ },
+ {
+  "qid": "ir8-p04-t1-01",
+  "bank_file": "pictures/09/C1TfidEusjrLMLY6YdE3L3RzsXlcqttxfG8N68mW.jpg",
+  "description": "Петр I в Голландии",
+  "page_url": "https://history.ru/read/articles/istoriya-kartofelya-kak-zemlyanoe-yabloko-zavoevalo-mir",
+  "basis": "«Пётр I в Голландии» — альтернатива-сюжет поездки; тестировщику проверить, что на изображении нет подписи с названием города."
+ },
+ {
+  "qid": "ir8-p49-t1-06",
+  "bank_file": "pictures/15/Uuqri7Mjr7JzqJjZxFQfzyEs3FwcxxPa9hwkmz48.jpg",
+  "description": "«Великая армия переходит через Березину». Картина художника Януария Суходольского, 1866 год",
+  "page_url": "https://history.ru/read/articles/dvunadesyat-yazykov-i-russkiy-otpor",
+  "basis": "Я. Суходольский, «Великая армия переходит через Березину» (1866) — сюжет точно соответствует вопросу; в подписи для нового формата не давать слово «Березина» (есть в alt банка), ограничиться «Я. Суходольский, 1866»."
+ }
+]

@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Хронолог · Карта России — прототип игры по учебникам истории</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;800&family=Prata&display=swap" rel="stylesheet">
+<style id="llcss">/*__LEAFLET_CSS__*/</style>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root {
+    --card:#ffffff; --line:#cdd9e2; --ink:#1F3140; --mut:#5a6b78;
+    --blue:#2E7099; --blue2:#7FB3D2; --gold:#B8860B; --ok:#2e8b57; --bad:#c0392b;
+  }
+  html,body { min-height:100vh; }
+  body {
+    font-family:'Golos Text','Segoe UI',Arial,sans-serif; color:var(--ink);
+    background:linear-gradient(180deg,#e9eff4 0%, #d7e3ec 100%) fixed;
+    min-height:100vh; position:relative; overflow-x:hidden;
+  }
+  .covers { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+  .cover { position:absolute; height:220px; opacity:.42; filter:saturate(.95);
+    box-shadow:0 24px 46px rgba(31,49,64,.38), 0 6px 14px rgba(31,49,64,.24); }
+  .cover img { height:100%; width:auto; display:block; }
+  .wrap { max-width:1240px; margin:0 auto; padding:22px 20px 40px; position:relative; z-index:1; }
+  /* Широкие экраны: контент шире — картина-вопрос держит ≥1/3 ширины экрана */
+  @media (min-width:1600px) { .wrap { max-width:1500px; } }
+  .brand { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .brand .ic { width:54px; height:54px; border-radius:13px; background:linear-gradient(160deg,#2E7099,#1C4E70);
+    display:flex; align-items:center; justify-content:center; font-family:Prata,serif; font-size:9px;
+    line-height:1.2; text-align:center; color:#F4F1E8; letter-spacing:.03em; box-shadow:0 8px 24px rgba(31,49,64,.35);
+    flex:0 0 54px; }
+  .brand .t { font-size:15px; font-weight:600; letter-spacing:.06em; color:var(--mut); }
+  .brand .t b { color:var(--ink); font-weight:800; }
+  .tag { display:inline-block; font-size:11px; letter-spacing:.24em; color:var(--blue); text-transform:uppercase;
+    border:1px solid rgba(46,112,153,.45); border-radius:100px; padding:5px 14px; margin-bottom:16px; background:rgba(255,255,255,.6); }
+  h1 { font-family:Prata,'Times New Roman',serif; font-weight:400; font-size:clamp(30px,5vw,52px); line-height:1.12; margin-bottom:12px; }
+  .lead { color:var(--mut); font-size:clamp(15px,2vw,18px); line-height:1.55; max-width:760px; }
+  /* Экраны интро/старт/итог: карточка-подложка и тёмный текст — читаемо на фоне обложек */
+  #scr-intro, #scr-start, #scr-final { background:rgba(255,255,255,.8); border:1px solid var(--line);
+    border-radius:24px; padding:26px 30px 30px; box-shadow:0 14px 40px rgba(31,49,64,.14); }
+  #scr-intro, #scr-start { max-width:760px; }
+  #scr-final { max-width:1000px; }
+  #scr-intro .lead, #scr-start .lead, #scr-final .lead { color:var(--ink); font-size:clamp(16px,2vw,19px); max-width:none; }
+  @media (max-width:760px) { #scr-intro, #scr-start, #scr-final { padding:20px 18px 24px; border-radius:18px; } }
+  /* Лайтбокс картины: клик по картине — увеличенный просмотр (особенно для мобильных) */
+  #lightbox { position:fixed; inset:0; z-index:6000; background:rgba(31,49,64,.88);
+    display:flex; align-items:center; justify-content:center; padding:24px; cursor:zoom-out; }
+  #lightbox .lb-wrap { max-width:100%; max-height:calc(100vh - 130px); }
+  #lightbox img { display:block; max-width:100%; max-height:calc(100vh - 130px); object-fit:contain;
+    border-radius:12px; box-shadow:0 24px 60px rgba(0,0,0,.5); }
+  #lightbox .lx { position:absolute; top:14px; right:18px; font-size:30px; line-height:1; color:#fff;
+    background:rgba(255,255,255,.14); border:none; border-radius:12px; width:48px; height:48px; cursor:pointer; }
+  #lightbox .lx:hover { background:rgba(255,255,255,.28); }
+  #lightbox .lb-hint { display:none; position:absolute; bottom:16px; left:0; right:0; text-align:center;
+    color:rgba(255,255,255,.9); font-size:13px; padding:0 16px; }
+  /* Узкие экраны: картина в натуральную величину — детали рассматривают прокруткой */
+  @media (max-width:980px) {
+    #lightbox .lb-wrap { overflow:auto; -webkit-overflow-scrolling:touch;
+      max-height:calc(100vh - 170px); border-radius:12px; }
+    #lightbox img { max-width:none; max-height:none; }
+    #lightbox .lb-hint { display:block; }
+  }
+  .zoom-note { margin-top:8px; font-size:12px; color:var(--mut); text-align:center; }
+  .evid.with-pic .pic { cursor:zoom-in; }
+  .hidden { display:none !important; }
+  .btn { display:inline-block; font-family:inherit; font-size:16px; font-weight:600; color:#fff;
+    background:var(--blue); border:none; border-radius:14px; padding:15px 30px; cursor:pointer;
+    transition:transform .15s; box-shadow:0 10px 26px rgba(31,49,64,.3); }
+  .btn:hover { transform:translateY(-2px); }
+  .btn:disabled { opacity:.35; cursor:default; transform:none; }
+  .btn.ghost { background:#fff; color:var(--ink); border:1px solid var(--line); box-shadow:0 6px 18px rgba(31,49,64,.12); }
+  .btn.mini { font-size:14px; padding:9px 16px; border-radius:10px; }
+  .stat { display:flex; gap:26px; margin:18px 0 8px; font-size:14px; color:var(--mut); flex-wrap:wrap; }
+  .stat b { display:block; font-family:Prata,serif; font-size:30px; color:var(--ink); font-weight:400; }
+  .evid { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:20px 24px; margin:14px 0 18px;
+    display:flex; gap:20px; align-items:flex-start; box-shadow:0 8px 24px rgba(31,49,64,.08); }
+  .evid .pic { flex:0 0 84px; }
+  .evid .k { font-size:11px; letter-spacing:.24em; color:var(--blue); text-transform:uppercase; margin-bottom:8px; }
+  .evid .hints { list-style:none; }
+  .evid .hints li { color:var(--ink); font-size:15px; line-height:1.5; padding-left:20px; position:relative; margin-bottom:7px; }
+  .evid .hints li:before { content:''; position:absolute; left:0; top:9px; width:8px; height:8px;
+    border-radius:50%; background:var(--blue); }
+  /* Раунд «Персона»: строка годов жизни — крупнее, шрифтом заголовков */
+  .evid .hints li.years { font-family:Prata,serif; font-size:24px; padding-left:24px; }
+  .evid .hints li.years:before { top:13px; width:10px; height:10px; }
+  @media (max-width:760px) { .evid .hints li.years { font-size:20px; } }
+  /* Картина-вопрос: изображение крупно (замечание руководства: не меньше трети
+     экрана — колонка занимает 45% строки свидетельства); подпись — только в
+     разборе после ответа */
+  .evid.with-pic .pic { flex:0 0 clamp(400px, 45%, 700px); }
+  .evid.with-pic .pic img { width:100%; height:auto; max-height:min(72vh, 700px); object-fit:contain;
+    display:block; border-radius:16px; border:1px solid var(--line); box-shadow:0 10px 26px rgba(31,49,64,.22); }
+  .paint-cap { margin-top:12px; font-size:14px; color:var(--mut); line-height:1.5; }
+  .paint-cap .pc-t { font-weight:600; color:var(--ink); }
+  .paint-cap a { color:var(--blue); font-weight:600; }
+  @media (max-width:760px) {
+    .evid.with-pic { flex-direction:column; }
+    .evid.with-pic .pic { flex:none; width:100%; }
+    .evid.with-pic .pic img { max-height:64vh; }
+  }
+  /* Замечание руководства: у картина-раунда текстовых подсказок нет — картина и есть
+     свидетельство эпохи; колонка текста скрывается, картина центрируется в карточке */
+  .evid.no-hints { justify-content:center; }
+  .q { font-size:11px; letter-spacing:.24em; color:var(--blue); text-transform:uppercase; margin:4px 0 10px; }
+  .q b { color:var(--ink); }
+  /* Главный вопрос раунда (замечание руководства: вопрос сливается с фоном):
+     крупная белая карточка с синей плашкой слева — заметно на любом фоне */
+  .qq { background:#fff; border:1px solid var(--line); border-left:6px solid var(--blue);
+    border-radius:14px; padding:14px 20px; margin:0 0 14px; font-size:20px; line-height:1.35;
+    color:var(--ink); box-shadow:0 8px 24px rgba(31,49,64,.12); }
+  .qq b { color:var(--blue); font-weight:800; }
+  @media (max-width:760px) { .qq { font-size:17px; padding:12px 14px; } }
+  #mapbox { position:relative; }
+  #lmap { width:100%; height:600px; border-radius:18px; overflow:hidden; z-index:1;
+    border:1px solid var(--line); box-shadow:0 14px 40px rgba(31,49,64,.16); }
+  #lmap.hidden { display:none; }
+  .leaflet-container { font:12px/1.4 'Golos Text',Arial,sans-serif; background:#cfe0ec; }
+  .leaflet-control-attribution { background:rgba(255,255,255,.85) !important; font-size:10px; }
+  .kmTip { background:#fff !important; border:1px solid var(--line) !important; color:#8a6508;
+    font-weight:600; box-shadow:0 4px 14px rgba(31,49,64,.2) !important; }
+  #map { width:100%; border-radius:18px; overflow:hidden; background:#cfe0ec;
+    border:1px solid var(--line); cursor:crosshair; user-select:none; touch-action:none;
+    box-shadow:0 14px 40px rgba(31,49,64,.16); }
+  #map svg { display:block; width:100%; height:auto; }
+  .mapui { position:absolute; right:14px; top:14px; display:flex; flex-direction:column; gap:8px; z-index:1000; }
+  .mapui button { width:38px; height:38px; border-radius:10px; border:1px solid var(--line);
+    background:rgba(255,255,255,.92); color:var(--ink); font-size:20px; cursor:pointer; font-family:inherit;
+    box-shadow:0 4px 14px rgba(31,49,64,.2); }
+  .mapui button:hover { background:#eef4f8; }
+  .maphint { position:absolute; left:14px; top:14px; font-size:12px; color:var(--ink); z-index:1000;
+    background:rgba(255,255,255,.85); border:1px solid var(--line); border-radius:8px; padding:5px 10px; }
+  .pinlbl { font-size:13px; color:var(--mut); margin:8px 0 6px; }
+  .stagebtns { margin:16px 0 6px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .stagenote { font-size:13px; color:var(--mut); }
+  .yearrow { display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+  .yearrow .sl { flex:1 1 380px; }
+  input[type=range] { width:100%; accent-color:var(--blue); height:34px; cursor:pointer; }
+  .yearbig { font-family:Prata,serif; font-size:clamp(26px,3.4vw,40px); color:var(--ink); margin:2px 0 4px; }
+  .yearbig span { color:var(--gold); }
+  input.yearnum { width:130px; font-family:Prata,serif; font-size:24px; color:var(--ink);
+    background:#fff; border:1px solid var(--line); border-radius:12px; padding:8px 14px; text-align:center; }
+  input.yearnum:focus { outline:2px solid var(--blue); }
+  .ticks { display:flex; justify-content:space-between; color:#8195a5; font-size:12px; margin-top:2px; }
+  .grades { display:flex; gap:8px; flex-wrap:wrap; margin:2px 0 4px; }
+  .gchip { padding:9px 16px; border-radius:100px; border:1px solid var(--line); background:#fff;
+    cursor:pointer; font-family:inherit; font-size:14px; font-weight:600; color:var(--mut); }
+  .gchip:hover { border-color:var(--blue); }
+  .gchip.sel { background:var(--blue); color:#fff; border-color:var(--blue); }
+  .gchip small { opacity:.75; font-weight:500; }
+  /* Режим «Тест по параграфу»: список параграфов класса с запасом вопросов */
+  .plist { display:flex; flex-direction:column; gap:6px; max-height:320px; overflow:auto;
+    padding-right:4px; margin-top:2px; }
+  .pitem { text-align:left; background:#fff; color:var(--ink); border:1px solid var(--line);
+    border-radius:12px; padding:10px 14px; font-family:inherit; font-size:14px; cursor:pointer;
+    line-height:1.4; }
+  .pitem:hover { border-color:var(--blue); background:#f2f7fa; }
+  .pitem.sel { border-color:var(--blue); background:#e7f0f6; }
+  .pitem small { color:var(--mut); white-space:nowrap; font-weight:500; }
+  .pitem.ok small { color:var(--ok); }
+  /* подпись учебника над его параграфами (под чипом «СПО» лежат два учебника) */
+  .pbook { font-size:13px; font-weight:700; color:var(--ink); margin:6px 0 0; }
+  .para-notice { margin-top:10px; background:#fff8e6; border:1px solid #e3cf96; border-radius:12px;
+    padding:12px 16px; font-size:14px; line-height:1.5; color:var(--ink); }
+  .para-notice .nbtns { margin-top:8px; display:flex; gap:10px; flex-wrap:wrap; }
+  .wrow { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .wrow a { color:var(--blue); font-weight:600; text-decoration:none; }
+  .wrow a:hover { text-decoration:underline; }
+  .wrow span { color:var(--mut); white-space:nowrap; }
+  .wrow-none { color:var(--ok); font-size:14px; padding:6px 0; }
+  #f-weak-box { background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px 20px; margin-top:14px; }
+  #f-weak-box .k { font-size:11px; letter-spacing:.2em; color:var(--blue); text-transform:uppercase; margin-bottom:4px; }
+  .opts { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; margin-top:6px; }
+  .opt { text-align:left; background:#fff; color:var(--ink); border:1px solid var(--line); border-radius:14px;
+    padding:16px 18px; font-family:inherit; font-size:16px; cursor:pointer; transition:border-color .15s, background .15s;
+    box-shadow:0 6px 18px rgba(31,49,64,.08); }
+  .opt:hover { border-color:var(--blue); background:#f2f7fa; }
+  .opt.sel { border-color:var(--blue); background:#e7f0f6; }
+  .reveal { background:#fff; border:1px solid var(--line); border-radius:20px; padding:22px 24px; margin-top:18px;
+    box-shadow:0 8px 24px rgba(31,49,64,.08); }
+  .reveal .row { display:flex; gap:14px; margin-bottom:12px; flex-wrap:wrap; }
+  .reveal .box { flex:1 1 200px; background:#eef3f7; border-radius:14px; padding:14px 16px; }
+  .reveal .box .l { font-size:11px; letter-spacing:.2em; color:var(--blue); text-transform:uppercase; margin-bottom:6px; }
+  .reveal .box .v { font-size:17px; line-height:1.35; }
+  .reveal .box .pts { font-family:Prata,serif; font-size:26px; color:var(--gold); margin-top:6px; }
+  .reveal .expl { color:var(--mut); font-size:15px; line-height:1.55; }
+  .reveal .ref { display:inline-block; margin-top:10px; font-size:13px; color:#fff; background:var(--blue);
+    border-radius:100px; padding:6px 14px; font-weight:600; }
+  /* две и более ссылок (параграф + статьи энциклопедии): каждая — своя таблетка */
+  .reveal .ref.many { display:block; background:none; padding:0; border-radius:0; }
+  .reveal .ref.many a { display:inline-block; margin:0 8px 6px 0; padding:6px 14px; border-radius:100px; background:var(--blue); }
+  .rank { font-family:Prata,serif; font-size:clamp(26px,4vw,40px); color:var(--gold); margin:10px 0 4px; }
+  table.res { width:100%; border-collapse:collapse; margin:14px 0 20px; }
+  table.res td, table.res th { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); font-size:14px; }
+  table.res th { color:var(--blue); font-weight:600; font-size:12px; letter-spacing:.12em; text-transform:uppercase; }
+  table.res td:last-child, table.res th:last-child { text-align:right; }
+  /* Узкие экраны: таблица результатов прокручивается внутри себя — без горизонтального
+     скролла самой страницы; десктоп (шире 600px) не затрагивается */
+  @media (max-width:600px) {
+    table.res { display:block; overflow-x:auto; }
+  }
+  .foot { margin-top:34px; color:#647685; font-size:13px; line-height:1.6; border-top:1px solid var(--line); padding-top:16px; }
+  .foot b { color:var(--mut); }
+  .lb-entry { display:flex; gap:14px; align-items:center; margin-top:14px; flex-wrap:wrap; }
+  .lb-entry input { font-family:inherit; font-size:16px; color:var(--ink); background:#fff;
+    border:1px solid var(--line); border-radius:12px; padding:12px 16px; width:260px; }
+  .lb-entry input:focus { outline:2px solid var(--blue); }
+  table.lb { width:100%; max-width:640px; border-collapse:collapse; margin:12px 0; background:rgba(255,255,255,.8); }
+  table.lb td, table.lb th { text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); font-size:14px; }
+  table.lb th { color:var(--blue); font-size:12px; letter-spacing:.12em; text-transform:uppercase; }
+  table.lb td:last-child, table.lb th:last-child { text-align:right; font-family:Prata,serif; }
+</style>
+</head>
+<body>
+<div class="covers" id="covers"></div>
+<div class="wrap">
+  <div class="brand"><div class="ic">УЧЕБНИК<br>ИСТОРИИ</div><div class="t">прототип игры на материале <b>учебников истории</b> · РВИО / История.РФ</div>
+    <div style="flex:1"></div>
+    <button class="btn ghost mini" onclick="showLB()">🏆 Рейтинг</button>
+  </div>
+
+  <!-- ВВОДНАЯ (демо) -->
+  <section id="scr-intro">
+    <div class="tag">Прототип · Карта России · 2026</div>
+    <h1>Хронолог</h1>
+    <p class="lead">Каждое историческое событие происходит в определённое время и в определённом месте. Помнить не только когда, но и где оно произошло, — непростая, но увлекательная задача. Проверьте, насколько хорошо вы ориентируетесь в хронологии и географии истории!</p>
+    <div class="stagebtns"><button class="btn" onclick="showStart()">Перейти к игре</button></div>
+  </section>
+
+  <!-- СТАРТ -->
+  <section id="scr-start" class="hidden">
+    <div class="tag">Прототип · Карта России · 2026</div>
+    <h1>Хронолог</h1>
+    <p class="lead">Историческая угадайка по материалам <b>учебников истории России</b>. На настоящей карте с городами и дорогами: приблизьте, найдите место события, поставьте булавку, введите год и назовите главное действующее лицо. А в раундах «Персона» — угадайте исторического деятеля по годам жизни и местам рождения и смерти. Чем точнее — тем больше очков и место в рейтинге.</p>
+    <div class="stat"><div><b id="q-count">0</b>вопросов по учебникам</div><div><b>5</b>раундов за игру</div><div><b id="max-score">10 000</b>максимальный счёт</div></div>
+    <div class="q" style="margin-top:10px"><b>Режим игры</b></div>
+    <div class="grades" id="modes"></div>
+    <div class="q" style="margin-top:10px"><b>За какой класс играем?</b></div>
+    <div class="grades" id="grades"></div>
+    <!-- Тест по параграфу: параграфы выбранного класса с запасом проверенных вопросов -->
+    <div id="para-block" class="hidden">
+      <div class="q" style="margin-top:10px"><b>Выберите параграф</b> — тест пройдём по его проверенным вопросам</div>
+      <div class="plist" id="para-list"></div>
+      <div class="para-notice hidden" id="para-notice"></div>
+    </div>
+    <div class="stagebtns"><button class="btn" id="b-start" onclick="startGame()">Начать игру</button><button class="btn ghost" onclick="showLB()">🏆 Рейтинг</button></div>
+  </section>
+
+  <!-- РАУНД -->
+  <section id="scr-round" class="hidden">
+    <div class="stat"><div><b id="r-num">1</b><span id="r-of"> / 5</span>раунд</div><div><b id="r-score">0</b>очков</div><div><b id="r-max">2 000</b>в этом раунде</div></div>
+
+    <div class="evid">
+      <div class="pic" id="ev-pic"></div>
+      <div style="flex:1" id="ev-text">
+        <div class="k" id="ev-k">Свидетельство эпохи</div>
+        <ul class="hints" id="ev-hints"></ul>
+      </div>
+    </div>
+
+    <div id="st-map">
+      <div class="qq"><b>Где</b> это произошло? Приблизьте карту и поставьте булавку</div>
+      <div id="mapbox">
+        <div id="lmap"></div>
+        <div id="map" class="hidden"></div>
+        <div class="mapui">
+          <button onclick="zoomBtn(1)" title="Приблизить">+</button>
+          <button onclick="zoomBtn(-1)" title="Отдалить">−</button>
+          <button onclick="resetVB()" title="Вся Россия">⟲</button>
+        </div>
+        <div class="maphint" id="maphint">колесо — зум · перетаскивание — сдвиг</div>
+      </div>
+      <div class="pinlbl" id="pin-note">Булавка не поставлена — приблизьте карту и щёлкните.</div>
+      <div class="stagebtns"><button class="btn" id="b-map" disabled onclick="toYear()">Дальше: год →</button><span class="stagenote">булавку можно передвинуть до перехода дальше · попадание в радиусе 5 км от места события — максимальные очки</span></div>
+    </div>
+
+    <div id="st-year" class="hidden">
+      <div class="qq"><b>Когда</b> это произошло? Введите год с клавиатуры или выберите ползунком</div>
+      <div class="yearrow">
+        <div class="yearbig">Год: <span id="yr-v">1500</span></div>
+        <input class="yearnum" id="yr-num" type="number" inputmode="numeric" min="800" max="2025" step="1" value="1500"
+               onfocus="this.select()" oninput="yearTyping(this.value)" onchange="yearCommit(this.value)"
+               onkeydown="if (event.key === 'Enter') yearCommit(this.value)">
+      </div>
+      <input type="range" id="yr" min="800" max="2025" step="1" value="1500" oninput="yearMove(this.value)">
+      <div class="ticks"><span>800</span><span>1200</span><span>1600</span><span>1800</span><span>2025</span></div>
+      <div class="stagebtns"><button class="btn ghost" onclick="toMap()">← Карта</button><button class="btn" onclick="toWho()">Дальше: кто? →</button></div>
+    </div>
+
+    <div id="st-who" class="hidden">
+      <div class="qq" id="who-q"></div>
+      <div class="opts" id="who-opts"></div>
+      <div class="stagebtns"><button class="btn" id="b-answer" disabled onclick="answer()">Ответить</button></div>
+    </div>
+
+    <div id="reveal" class="hidden">
+      <div class="reveal">
+        <div class="row" id="rv-row-ev">
+          <div class="box"><div class="l">Место</div><div class="v" id="rv-place"></div><div class="pts" id="rv-p-map"></div></div>
+          <div class="box"><div class="l">Год</div><div class="v" id="rv-year"></div><div class="pts" id="rv-p-year"></div></div>
+          <div class="box"><div class="l" id="rv-whoq-l">Кто</div><div class="v" id="rv-who"></div><div class="pts" id="rv-p-who"></div></div>
+        </div>
+        <!-- Раунд «Персона»: разбор — верное имя и recap 4 позиций -->
+        <div class="row hidden" id="rv-row-person">
+          <div class="box"><div class="l">Кто</div><div class="v" id="rv-who-p"></div><div class="pts" id="rv-p-who-p"></div></div>
+          <div class="box"><div class="l">Годы жизни</div><div class="v" id="rv-p-years"></div></div>
+          <div class="box"><div class="l" id="rv-p-born-l">Родился</div><div class="v" id="rv-p-born"></div></div>
+          <div class="box"><div class="l" id="rv-p-died-l">Умер</div><div class="v" id="rv-p-died"></div></div>
+        </div>
+        <div class="expl" id="rv-expl"></div>
+        <div class="paint-cap" id="rv-paint"></div>
+        <div class="ref" id="rv-ref"></div>
+      </div>
+      <div class="stagebtns"><button class="btn" id="b-next" onclick="nextRound()">Следующий раунд →</button></div>
+    </div>
+  </section>
+
+  <!-- ИТОГ -->
+  <section id="scr-final" class="hidden">
+    <div class="tag">Итог игры</div>
+    <h1>Ваш счёт: <span id="f-score">0</span></h1>
+    <div class="rank" id="f-rank"></div>
+    <p class="lead" id="f-note"></p>
+    <div class="lb-entry">
+      <input id="lb-name" maxlength="20" placeholder="Ваше имя — для рейтинга">
+      <button class="btn mini" onclick="saveScore()">В рейтинг →</button>
+    </div>
+    <table class="res">
+      <thead><tr><th>Раунд</th><th>Свидетельство</th><th>Место</th><th>Год</th><th>Кто</th><th>Очки</th></tr></thead>
+      <tbody id="f-rows"></tbody>
+    </table>
+    <div id="f-weak-box">
+      <div class="k">Что повторить</div>
+      <div id="f-weak"></div>
+    </div>
+    <div class="stagebtns"><button class="btn" onclick="location.reload()">Играть снова</button><button class="btn ghost" onclick="showLB()">🏆 Рейтинг</button></div>
+    <div class="foot">
+      <b>Что дальше (полная версия):</b> 50–100 сцен по главам учебников · режим «Урок» — учитель показывает на интерактивной панели, класс отвечает по QR · онлайн-чемпионат с общим рейтингом классов и школ · отчёт учителю: какие эпохи «плывут» у класса.<br><br>
+      <b>Прототип для обсуждения.</b> РВИО · История.РФ · Учебник истории. Карта — © Яндекс (Tiles API). Рейтинг прототипа хранится локально в браузере.
+    </div>
+  </section>
+
+  <!-- РЕЙТИНГ -->
+  <section id="scr-lb" class="hidden">
+    <div class="tag">Рейтинг прототипа</div>
+    <h1>Таблица лидеров</h1>
+    <p class="lead">Локальный рейтинг этого браузера. В полной версии — онлайн-чемпионат: рейтинги игроков, классов и школ, сезонные турниры.</p>
+    <table class="lb"><thead><tr><th>#</th><th>Игрок</th><th>Очки</th><th>Дата</th></tr></thead><tbody id="lb-rows"></tbody></table>
+    <div class="stagebtns"><button class="btn ghost" onclick="hideLB()">← Назад</button><button class="btn ghost mini" onclick="clearLB()">Очистить</button></div>
+  </section>
+</div>
+
+<!-- ЛАЙТБОКС картины (демо): открывается кликом по картине; на узких экранах картина
+     в натуральную величину с прокруткой; закрытие — клик по фону / крестик / Esc -->
+<div id="lightbox" class="hidden" onclick="closePainting()">
+  <button class="lx" title="Закрыть" onclick="event.stopPropagation(); closePainting()">×</button>
+  <div class="lb-wrap" onclick="event.stopPropagation()"><img id="lightbox-img" src="" alt="Картина — увеличенный просмотр"></div>
+  <div class="lb-hint">двигайте картину пальцем, чтобы рассмотреть детали</div>
+</div>
+
+<script>/*__LEAFLET_JS__*/</script>
+<script>
+const RUS = /*__RUS__*/;
+const BOOKS = /*__BOOKS__*/;            // реестр учебников «История России»
+const QUESTIONS = /*__QUESTIONS__*/;    // база вопросов (строго по учебникам)
+const PERSONQ = /*__PERSON_QUESTIONS__*/[];   // вопросы «Персона»: лицо + 4 позиции, варианты — имена той же книги
+const EVENT_MAX = 2000;      // максимум событийного раунда: место 1000 + год 600 + кто 400
+const PERSON_MAX = 1000;     // максимум раунда «Персона»: верный ответ — 1000, неверный — 0
+const PERSON_PER_GAME = 2;   // не более стольких раундов «Персона» за игру (и не два подряд)
+const ROUNDS = 5;
+const CITY_KM = 5;   // радиус города (замечание руководства): булавка в пределах 5 км от места события — точное попадание
+
+const $ = id => document.getElementById(id);
+let game = null;
+let MODE = 'tiles';                 // 'tiles' — онлайн-карта, 'raster' — офлайн-фолбэк
+let LM = null;                      // Leaflet (тайловый режим)
+let guessM = null, truthGroup = null;
+let RASTER = null;                  // svg-карта фолбэка (ленивая)
+let VB, BASE, RSCALE, MINZ;         // состояние растрового режима
+const RU_CENTER = [62, 96], RU_ZOOM = 3;
+
+const fmt = n => n.toLocaleString('ru-RU');
+const yearStr = y => y < 0 ? `${-y} до н.э.` : `${y} год`;
+const kmForm = d => `${fmt(d)} ${d % 10 === 1 && d % 100 !== 11 ? 'километр' : (d % 10 >= 2 && d % 10 <= 4 && (d % 100 < 10 || d % 100 >= 20) ? 'километра' : 'километров')}`;
+function haversine(a, b) {
+  const R = 6371, rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
+  const s = Math.sin(dLat/2)**2 + Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dLng/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(s));
+}
+
+/* ---------- карта: тайловый режим (Leaflet + Яндекс Tiles API → офлайн) ---------- */
+const YANDEX_KEY = '__YANDEX_KEY__'; // Tiles API, бесплатный тариф (30 RPS); ключ подставляет build.py из game/yandex_key.txt (в репозиторий не попадает)
+let PROVIDER = 'yandex';
+
+function initTiles() {
+  LM = L.map('lmap', { zoomControl: false, worldCopyJump: true, crs: L.CRS.EPSG3395, minZoom: 2, maxZoom: 19 });
+  LM.attributionControl.setPrefix(false);
+  const tl = L.tileLayer('https://core-renderer-tiles.maps.yandex.net/tiles?l=map&x={x}&y={y}&z={z}&scale=1&apikey=' + YANDEX_KEY,
+    { attribution: '<a href="https://yandex.ru/maps/">Яндекс Карты</a>' });
+  tl.addTo(LM);
+  LM.setView(RU_CENTER, RU_ZOOM);
+  LM.on('click', e => {
+    if (!game || game.stage !== 'map') return;
+    const ll = e.latlng.wrap();
+    setGuessLL(ll.lat, ll.lng);
+  });
+  // фолбэк: тайлы не грузятся → встроенная растровая карта (без промежуточных
+  // провайдеров: OSM блокирует подобные запросы политикой использования).
+  // События tileload/tileerror в Leaflet стреляют на СЛОЕ (не на карте).
+  // Отменённые при зуме тайлы тоже дают tileerror, поэтому решение — только
+  // при нулевой успешной загрузке: массовый сбой (нет сети) или таймаут.
+  let ok = 0, bad = 0, done = false;
+  tl.on('tileload', () => { ok++; if (ok > 0) done = true; });
+  tl.on('tileerror', () => { bad++; if (!done && ok === 0 && bad >= 40) toRaster(); });
+  setTimeout(() => { if (!done && ok === 0) toRaster(); }, 8000);
+}
+
+function pinIcon(color) {
+  return L.divIcon({ className: '', iconSize: [32, 32], iconAnchor: [16, 16], html:
+    `<svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="11.5" fill="rgba(255,255,255,.85)" stroke="${color}" stroke-width="4"/><circle cx="16" cy="16" r="5" fill="${color}"/></svg>` });
+}
+function setGuessLL(lat, lng) {
+  game.guess = { lat, lng };
+  if (guessM) guessM.setLatLng([lat, lng]);
+  else guessM = L.marker([lat, lng], { icon: pinIcon('#2E7099'), keyboard: false }).addTo(LM);
+  $('pin-note').innerHTML = 'Булавка поставлена — можно передвинуть, щёлкнув в другом месте.';
+  $('b-map').disabled = false;
+}
+function clearLayers() {
+  if (MODE !== 'tiles' || !LM) return;
+  if (guessM) { LM.removeLayer(guessM); guessM = null; }
+  if (truthGroup) { LM.removeLayer(truthGroup); truthGroup = null; }
+}
+
+/* ---------- карта: растровый офлайн-фолбэк (встроенная карта России) ---------- */
+function toRaster() {
+  if (MODE === 'raster') return;
+  MODE = 'raster';
+  try { LM.remove(); } catch (e) {}
+  LM = null;
+  $('lmap').classList.add('hidden');
+  $('map').classList.remove('hidden');
+  $('maphint').textContent = 'офлайн-режим: встроенная карта России';
+  initRaster();
+}
+function initRaster() {
+  if (RASTER) { applyVB(); return; }
+  RASTER = true;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  VB = Object.assign({}, RUS.base); BASE = Object.assign({}, RUS.base);
+  RSCALE = () => VB.w / BASE.w; MINZ = 6;
+  svg.setAttribute('viewBox', '0 0 ' + RUS.imgw + ' ' + RUS.imgh);
+  svg.innerHTML = `<image href="${RUS.src}" x="0" y="0" width="${RUS.imgw}" height="${RUS.imgh}"/><g id="m-guess"></g><g id="m-truth"></g>`;
+  svg.addEventListener('click', e => {
+    if (suppressClick) { suppressClick = false; return; }
+    if (!game || game.stage !== 'map') return;
+    const pt = svgPoint(e);
+    setPinPx(pt.x, pt.y);
+  });
+  svg.addEventListener('wheel', e => {
+    e.preventDefault();
+    if (!game || game.stage !== 'map') return;
+    const k = e.deltaY > 0 ? 1.25 : 0.8;
+    const c = svgPoint(e);
+    zoomAt(c.x, c.y, k);
+  }, { passive: false });
+  let drag = null, moved = false;
+  suppressClick = false;
+  svg.addEventListener('pointerdown', e => {
+    if (!game || game.stage !== 'map') return;
+    drag = { sx: e.clientX, sy: e.clientY, vb: Object.assign({}, VB) };
+    moved = false;
+    svg.setPointerCapture(e.pointerId);
+  });
+  svg.addEventListener('pointermove', e => {
+    if (!drag) return;
+    if (Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 4) moved = true;
+    const r = svg.getBoundingClientRect();
+    VB.x = drag.vb.x - (e.clientX - drag.sx) / r.width * VB.w;
+    VB.y = drag.vb.y - (e.clientY - drag.sy) / r.height * VB.h;
+    clampVB(); applyVB();
+  });
+  svg.addEventListener('pointerup', () => { suppressClick = moved; drag = null; });
+  $('map').appendChild(svg);
+  applyVB();
+}
+let suppressClick = false;
+function setPinPx(x, y) {
+  game.guess = { x, y };
+  $('m-guess').innerHTML = pinMark(x, y, '#2E7099');
+  $('pin-note').innerHTML = 'Булавка поставлена — можно передвинуть, щёлкнув в другом месте.';
+  $('b-map').disabled = false;
+}
+function svgPoint(e) {
+  const svg = mapSVG();
+  const r = svg.getBoundingClientRect();
+  return { x: VB.x + (e.clientX - r.left) / r.width * VB.w,
+           y: VB.y + (e.clientY - r.top) / r.height * VB.h };
+}
+function mapSVG() { return document.querySelector('#map svg'); }
+function applyVB() {
+  mapSVG().setAttribute('viewBox', VB.x + ' ' + VB.y + ' ' + VB.w + ' ' + VB.h);
+  redrawDyn();
+}
+function clampVB() {
+  const minW = BASE.w / MINZ;
+  VB.w = Math.min(Math.max(VB.w, minW), BASE.w);
+  VB.h = VB.w * BASE.h / BASE.w;
+  if (VB.x < 0) VB.x = 0;
+  if (VB.y < 0) VB.y = 0;
+  if (VB.x + VB.w > RUS.imgw) VB.x = RUS.imgw - VB.w;
+  if (VB.y + VB.h > RUS.imgh) VB.y = RUS.imgh - VB.h;
+}
+function zoomAt(mx, my, k) {
+  const nw = Math.min(Math.max(VB.w * k, BASE.w / MINZ), BASE.w);
+  VB.x = mx - (mx - VB.x) * (nw / VB.w);
+  VB.y = my - (my - VB.y) * (nw / VB.h);
+  VB.w = nw; VB.h = nw * BASE.h / BASE.w;
+  clampVB(); applyVB();
+}
+function redrawDyn() {
+  if (!mapSVG()) return;
+  const k = RSCALE();
+  if (game && game.guess && game.guess.x !== undefined)
+    $('m-guess').innerHTML = pinMark(game.guess.x, game.guess.y, '#2E7099');
+  if (game && game.lastTruth) {
+    const t = game.lastTruth;
+    $('m-truth').innerHTML =
+      `<line x1="${t.gx}" y1="${t.gy}" x2="${t.x}" y2="${t.y}" stroke="#B8860B" stroke-width="${2.5 * k}" stroke-dasharray="${7*k} ${6*k}"/>` +
+      // пунктирный эллипс — радиус города на офлайн-карте (масштабы kx/ky локальны)
+      `<ellipse cx="${t.x}" cy="${t.y}" rx="${t.rx}" ry="${t.ry}" fill="rgba(184,134,11,.10)" stroke="#B8860B" stroke-width="${1.5 * k}" stroke-dasharray="${4*k} ${3*k}"/>` +
+      pinMark(t.x, t.y, '#B8860B') +
+      `<text x="${t.x + 14 * k}" y="${t.y + 5 * k}" fill="#8a6508" font-size="${22 * k}" font-weight="600" font-family="Golos Text, Arial" paint-order="stroke" stroke="#ffffff" stroke-width="${5*k}">${t.km} км</text>`;
+  }
+}
+function pinMark(x, y, color) {
+  const k = RSCALE();
+  return `<circle cx="${x}" cy="${y}" r="${11 * k}" fill="rgba(255,255,255,.75)" stroke="${color}" stroke-width="${3.5 * k}"/>` +
+         `<circle cx="${x}" cy="${y}" r="${4.5 * k}" fill="${color}"/>`;
+}
+
+/* ---------- управление картой (оба режима) ---------- */
+function zoomBtn(dir) {
+  if (MODE === 'tiles') LM.zoomIn(dir);
+  else zoomAt(VB.x + VB.w/2, VB.y + VB.h/2, dir > 0 ? 0.625 : 1.6);
+}
+function resetVB() {
+  if (MODE === 'tiles') LM.setView(RU_CENTER, RU_ZOOM);
+  else { VB = Object.assign({}, BASE); applyVB(); }
+}
+
+/* ---------- игра ---------- */
+function shuffle(arr) { const a = arr.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* ---------- вводная страница (демо) ---------- */
+function showStart() {                 // интро → экран выбора класса
+  $('scr-intro').classList.add('hidden');
+  $('scr-start').classList.remove('hidden');
+}
+
+/* ---------- лайтбокс картины (демо) ---------- */
+let PIC_KEY = null;                    // ключ текущей картины в PAINTINGS (для лайтбокса)
+function openPainting() {              // увеличенный просмотр картины
+  if (!PIC_KEY || !PAINTINGS[PIC_KEY]) return;
+  const im = $('lightbox-img');
+  im.onload = () => {
+    // Мелкие исходники (в учебнике от 308×206) масштабируем вверх — картина занимает
+    // почти весь экран; потолок 3× натуральной величины, чтобы не «мылить».
+    // Узкие экраны не трогаем: там прежний режим — натуральная величина с прокруткой.
+    if (innerWidth <= 980) { im.style.width = ''; im.style.height = ''; return; }
+    const availW = innerWidth * 0.92, availH = innerHeight - 150;
+    const k = Math.min(availW / im.naturalWidth, availH / im.naturalHeight, 3);
+    im.style.width = Math.round(im.naturalWidth * k) + 'px';
+    im.style.height = Math.round(im.naturalHeight * k) + 'px';
+  };
+  im.src = PAINTINGS[PIC_KEY];
+  $('lightbox').classList.remove('hidden');
+}
+function closePainting() { $('lightbox').classList.add('hidden'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePainting(); });
+
+/* ---------- выбор режима и класса ---------- */
+let gradeFilter = 'all';
+let gameMode = 'random';        // 'random' — случайный набор (по умолчанию, замечание руководства), 'para' — тест по параграфу
+let paraSel = null;             // выбранный параграф: { book, num, title, url, count }
+const gradeLabel = g => g === 'СПО' ? '«История России» (СПО)' : `«История России», ${g} класс`;
+
+// Ротация вопросов: счётчики показов в localStorage; вопрос с наименьшим счётчиком выбирается первым
+const USAGE_KEY = 'chronolog_qusage_v1';
+function usageLoad() { try { return JSON.parse(localStorage.getItem(USAGE_KEY)) || {}; } catch (e) { return {}; } }
+function usageBump(id) {
+  const u = usageLoad();
+  u[id] = (u[id] || 0) + 1;
+  try { localStorage.setItem(USAGE_KEY, JSON.stringify(u)); } catch (e) {}
+}
+
+function chip(box, val, label, count, onpick) {
+  const b = document.createElement('button');
+  b.className = 'gchip';
+  b.innerHTML = `${label} <small>· ${count}</small>`;
+  b.onclick = () => {
+    box.querySelectorAll('.gchip').forEach(c => c.classList.remove('sel'));
+    b.classList.add('sel');
+    onpick(val);
+  };
+  return b;
+}
+
+function initModes() {
+  const box = $('modes');
+  box.appendChild(chip(box, 'para', 'Тест по параграфу', 'по программе', setMode));
+  // «Случайный набор» — по умолчанию: чип предвыбран, «Начать игру» активна сразу
+  const rnd = chip(box, 'random', 'Случайный набор', 'как раньше', setMode);
+  rnd.classList.add('sel');
+  box.appendChild(rnd);
+}
+
+function setMode(m) {
+  gameMode = m;
+  renderParas();
+  updateStartBtn();
+}
+
+// Пул под фильтром класса: события + персоны (персоны фильтруются по книге того же класса)
+const inGrade = q => gradeFilter === 'all' || String(q.grade) === gradeFilter;
+function gradeQuestions(g) { return QUESTIONS.concat(PERSONQ).filter(q => g === 'all' || String(q.grade) === g); }
+
+function initGrades() {
+  $('q-count').textContent = QUESTIONS.length + PERSONQ.length;
+  initModes();
+  const grades = [...new Set(QUESTIONS.concat(PERSONQ).map(q => q.grade))];
+  const box = $('grades');
+  box.appendChild(chip(box, 'all', 'Все классы', QUESTIONS.length + PERSONQ.length, setGrade));
+  grades.forEach(g => {
+    // класс в вопросах записан числом (8), «СПО» — строкой: сверяем как строки, иначе счётчик обнуляется
+    const n = gradeQuestions(String(g)).length;
+    box.appendChild(chip(box, String(g), g === 'СПО' ? 'СПО' : `${g} класс`, n, setGrade));
+  });
+  box.children[0].classList.add('sel');
+  updateStartBtn();
+}
+
+function setGrade(val) {
+  gradeFilter = val;
+  renderParas();
+  updateStartBtn();
+}
+
+// Счётное слово для запаса вопросов
+const countWord = n => n % 10 === 1 && n % 100 !== 11 ? 'вопрос' :
+  (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'вопроса' : 'вопросов');
+// Согласованное прилагательное: «проверенный вопрос», «проверенных вопроса», «проверенных вопросов»
+const checkedWord = n => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'проверенный' : 'проверенных'} ${countWord(n)}`;
+// Форма слова по числу: 0 — один (персона), 1 — два-четыре (персоны), 2 — остальные (персон)
+const form = n => n % 10 === 1 && n % 100 !== 11 ? 0 :
+  (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 1 : 2);
+const personWord = n => ['персона', 'персоны', 'персон'][form(n)];
+const roundWord = n => ['раунд', 'раунда', 'раундов'][form(n)];
+
+// Сортировка «§ с диапазоном — по первому числу»
+const paraKey = num => (String(num).match(/\d+/) || ['9999'])[0] * 1;
+// Порядок учебников в списке параграфов — как в реестре BOOKS
+const bookOrder = id => BOOKS.findIndex(b => b.id === id);
+
+// Параграфы класса с количеством вопросов (параграфы без вопросов не входят в базу).
+// Параграф — это учебник и номер: под чипом «СПО» лежат два учебника с одинаковыми номерами.
+function gradeParas() {
+  const pool = QUESTIONS.filter(q => gradeFilter !== 'all' && String(q.grade) === gradeFilter);
+  const by = new Map();
+  for (const q of pool) {
+    const p = q.paragraph, key = `${q.book}|${p.num}`;
+    if (!by.has(key)) by.set(key, { book: q.book, num: p.num, title: p.title, url: p.url, count: 0 });
+    by.get(key).count++;
+  }
+  // учебники — в порядке реестра, параграфы внутри учебника — по первому числу номера
+  return [...by.values()].sort((a, b) => bookOrder(a.book) - bookOrder(b.book) || paraKey(a.num) - paraKey(b.num));
+}
+
+// Подпись учебника над его параграфами — только когда под чипом несколько учебников («СПО»)
+function bookCaption(book) {
+  const title = ((BOOKS.find(b => b.id === book) || {}).title || book).replace(/\s*СПО$/, '');
+  const div = document.createElement('div');
+  div.className = 'pbook';
+  div.textContent = title;
+  return div;
+}
+
+// Раунды «Персона» в тесте по параграфу: PERSON_PER_PARA наименее показанных персон параграфа.
+// Имя персоны не должно совпадать с названием вопроса того же параграфа — иначе один раунд
+// подсказал бы ответ другого.
+const PERSON_PER_PARA = 1;
+function paraPersons(p) {
+  if (gradeFilter === 'all') return [];
+  const inPara = q => String(q.grade) === gradeFilter && q.book === p.book && q.paragraph.num === p.num;
+  const titles = new Set(QUESTIONS.filter(inPara).map(q => q.title));
+  return PERSONQ.filter(q => inPara(q) && !titles.has(q.title));
+}
+
+// Состав теста по параграфу: запас банка (события и персоны) и число раундов — раундов
+// «Персона» не более PERSON_PER_PARA, и всего не больше, чем в полной игре
+function paraTest(p) {
+  const persons = paraPersons(p).length;
+  const total = Math.min(ROUNDS, p.count + Math.min(persons, PERSON_PER_PARA));
+  return { events: p.count, persons, total };
+}
+
+function renderParas() {
+  const block = $('para-block'), list = $('para-list'), notice = $('para-notice');
+  notice.classList.add('hidden');
+  if (gameMode === 'random') { block.classList.add('hidden'); paraSel = null; return; }
+  block.classList.remove('hidden');
+  list.innerHTML = '';
+  paraSel = null;
+  if (gradeFilter === 'all') {
+    notice.textContent = 'Выберите конкретный класс — тест по параграфу привязан к учебнику.';
+    notice.classList.remove('hidden');
+    return;
+  }
+  const paras = gradeParas();
+  if (!paras.length) {
+    notice.textContent = 'В этом классе пока нет вопросов.';
+    notice.classList.remove('hidden');
+    return;
+  }
+  // под чипом может лежать несколько учебников — над параграфами каждого ставим его подпись
+  const many = new Set(paras.map(p => p.book)).size > 1;
+  let book = null;
+  for (const p of paras) {
+    if (many && p.book !== book) {
+      book = p.book;
+      list.appendChild(bookCaption(book));
+    }
+    const b = document.createElement('button');
+    const t = paraTest(p);
+    b.className = 'pitem' + (p.count >= 5 ? ' ok' : '');
+    // в параграфах с персонами тест включает раунды «Персона» — отмечаем в строке списка
+    b.innerHTML = `§ ${p.num} «${p.title}» <small>· ${p.count} ${countWord(p.count)}` +
+      `${t.persons ? ` + ${t.persons} ${personWord(t.persons)}` : ''}</small>`;
+    b.onclick = () => pickPara(p, b);
+    list.appendChild(b);
+  }
+}
+
+// Честная деградация: в параграфе меньше 5 вопросов — предупреждаем перед стартом
+function pickPara(p, btn) {
+  paraSel = p;
+  $('para-list').querySelectorAll('.pitem').forEach(x => x.classList.remove('sel'));
+  btn.classList.add('sel');
+  const notice = $('para-notice');
+  const t = paraTest(p);
+  if (t.total >= ROUNDS) {
+    notice.classList.add('hidden');
+  } else {
+    notice.classList.remove('hidden');
+    const stock = t.persons ? `${checkedWord(t.events)} и ${t.persons} ${personWord(t.persons)}` : checkedWord(t.events);
+    const what = t.persons ? roundWord(t.total) : countWord(t.total);
+    notice.innerHTML = `В банке этого параграфа ${stock} (полный тест — ${ROUNDS}). ` +
+      `Сыграем ${t.total}?` +
+      `<div class="nbtns"><button class="btn mini" id="n-play">Сыграть ${t.total} ${what}</button>` +
+      `<button class="btn ghost mini" id="n-other">Выбрать другой параграф</button></div>`;
+    $('n-play').onclick = () => startGame();
+    $('n-other').onclick = () => {
+      paraSel = null;
+      $('para-list').querySelectorAll('.pitem').forEach(x => x.classList.remove('sel'));
+      notice.classList.add('hidden');
+      updateStartBtn();
+    };
+  }
+  updateStartBtn();
+}
+
+function updateStartBtn() {
+  const ok = gameMode === 'random' || (gradeFilter !== 'all' && paraSel);
+  $('b-start').disabled = !ok;
+  // максимальный счёт за игру: событийный раунд — EVENT_MAX, раунд «Персона» — PERSON_MAX;
+  // в тесте по параграфу раунды «Персона» — только из выбранного параграфа (не более PERSON_PER_PARA)
+  const persons = gameMode === 'random' ? (PERSONQ.some(inGrade) ? PERSON_PER_GAME : 0)
+                                        : (paraSel ? Math.min(paraTest(paraSel).persons, PERSON_PER_PARA) : 0);
+  $('max-score').textContent = fmt((ROUNDS - persons) * EVENT_MAX + persons * PERSON_MAX);
+}
+
+// Все расстановки k персон по позициям 1..total-1 без соседних; возвращается случайная
+// (массив признаков «здесь раунд „Персона“»). Позиция 0 не занята: первый раунд — событийный.
+function personSlots(total, k) {
+  const all = [];
+  (function rec(from, taken) {
+    if (taken.length === k) { all.push(taken); return; }
+    for (let i = from; i < total; i++) rec(i + 2, taken.concat(i));
+  })(1, []);
+  const pick = all.length ? all[Math.floor(Math.random() * all.length)] : [];
+  return Array.from({ length: total }, (_, i) => pick.includes(i));
+}
+
+// Сессия из событийных раундов и персон: персоны расставлены по слотам personSlots
+// (не первый раунд и не подряд), события идут по порядку.
+function withPersons(events, persons) {
+  const slots = personSlots(events.length + persons.length, persons.length);
+  const picks = [];
+  for (let i = 0, e = 0, s = 0; i < events.length + persons.length; i++)
+    picks.push(slots[i] ? persons[s++] : events[e++]);
+  return picks;
+}
+
+// Случайный набор: событийные раунды как раньше (первым — картина-вопрос, дедупликация
+// по title) плюс раунды «Персона» — не более PERSON_PER_GAME и не два подряд. Персоны
+// берутся наименее показанными (ротация) и тоже дедуплицируются по имени (title).
+function randomPicks(pool, persons) {
+  // Демо-механика: в сессию гарантированно включён СЛУЧАЙНЫЙ вопрос с изображением
+  // из пула класса (если под фильтр изображение не попало — любой с изображением);
+  // остальные картина-вопросы могут попасть в сессию на общих основаниях.
+  const picPool = pool.filter(q => q.painting);
+  const pics = picPool.length ? picPool : QUESTIONS.filter(q => q.painting);
+  const pic = pics.length ? pics[Math.floor(Math.random() * pics.length)] : null;
+  // Дедупликация по title (инвариант базы): зеркальные вопросы СПО и 10–11
+  // классов дублируют названия, одно событие не должно выпасть в сессии дважды.
+  // Title картина-вопроса тоже занимает слот дедупликации.
+  const used = new Set(pic ? [pic.title] : []);
+  const rest = [];
+  for (const q of shuffle(pool.filter(q => q !== pic))) {
+    if (!used.has(q.title)) { used.add(q.title); rest.push(q); }
+  }
+  const u = usageLoad();
+  const order = persons.map(p => ({ p, k: (u[p.id] || 0) * 10000 + Math.random() }))
+    .sort((a, b) => a.k - b.k).map(x => x.p);
+  const chosen = [];
+  for (const p of order) {
+    if (chosen.length >= PERSON_PER_GAME) break;
+    if (used.has(p.title)) continue;         // имя персоны не должно совпасть с названием события
+    used.add(p.title); chosen.push(p);
+  }
+  const available = rest.length + (pic ? 1 : 0);   // событийных раундов в наличии
+  const k = Math.min(chosen.length, available);    // персон ставят после события: событий нужно не меньше
+  const events = pic ? [pic].concat(rest.slice(0, ROUNDS - k - 1))
+                     : rest.slice(0, Math.min(ROUNDS - k, rest.length));
+  return withPersons(events, chosen.slice(0, k));
+}
+
+function startGame() {
+  let picks;
+  if (gameMode === 'random') {
+    picks = randomPicks(QUESTIONS.filter(inGrade), PERSONQ.filter(inGrade));
+  } else {
+    // Тест по параграфу: картина-вопрос включается одним из раундов, остальные слоты
+    // заполняются вопросами с наименьшим счётчиком показов (при равенстве — случайно).
+    // Если в параграфе есть персоны, PERSON_PER_PARA слотов занимает раунд «Персона»
+    // (наименее показанная персона параграфа) — тест остаётся в прежнем числе раундов.
+    const inPara = q => String(q.grade) === gradeFilter && q.book === paraSel.book && q.paragraph.num === paraSel.num;
+    const pool = QUESTIONS.filter(inPara);
+    const u = usageLoad();
+    const key = q => (u[q.id] || 0) * 10000 + Math.random();
+    const pics = pool.filter(q => q.painting);
+    const pic = pics.length ? pics.sort((a, b) => key(a) - key(b))[0] : null;
+    const rest = pool.filter(q => q !== pic).sort((a, b) => key(a) - key(b));
+    const persons = pool.length ? paraPersons(paraSel).sort((a, b) => key(a) - key(b)).slice(0, PERSON_PER_PARA) : [];
+    const total = Math.min(ROUNDS, pool.length + persons.length);
+    const events = pic ? [pic].concat(rest.slice(0, total - persons.length - 1))
+                       : rest.slice(0, total - persons.length);
+    picks = withPersons(events, persons);
+  }
+  game = { rounds: picks, idx: 0, total: 0, results: [], stage: 'map', lastTruth: null };
+  $('scr-intro').classList.add('hidden');
+  $('scr-start').classList.add('hidden');
+  $('scr-final').classList.add('hidden');
+  $('scr-lb').classList.add('hidden');
+  $('scr-round').classList.remove('hidden');
+  $('r-of').textContent = ` / ${picks.length}`;
+  resetVB();
+  showRound();
+}
+
+function showRound() {
+  const ev = game.rounds[game.idx];
+  const isPerson = ev.type === 'person';
+  usageBump(ev.id);                  // ротация: вопрос показан — счётчик растёт
+  $('r-num').textContent = game.idx + 1;
+  $('r-score').textContent = fmt(game.total);
+  $('r-max').textContent = fmt(isPerson ? PERSON_MAX : EVENT_MAX);
+  // картина-вопрос: встроенное изображение (до ответа — без подписи, чтобы не раскрывать ответ);
+  // клик по картине открывает увеличенный просмотр
+  const pkey = ev.painting ? String(ev.painting.file || '').replace(/\.[^.]+$/, '') : null;
+  const psrc = pkey && PAINTINGS[pkey];
+  const evid = document.querySelector('.evid');
+  if (psrc) {
+    PIC_KEY = pkey;
+    $('ev-pic').innerHTML = `<img src="${psrc}" alt="Картина — свидетельство эпохи" onclick="openPainting()">` +
+      `<div class="zoom-note">нажмите на картину, чтобы увеличить</div>`;
+    evid.classList.add('with-pic');
+  } else {
+    PIC_KEY = null;
+    $('ev-pic').innerHTML = isPerson ? ICONS.person : (ICONS[ev.icon] || '');
+    evid.classList.remove('with-pic');
+  }
+  // Замечание руководства: у картина-раунда подсказок нет — колонка «Свидетельство эпохи»
+  // скрывается, картина центрируется; у текстовых раундов подсказки как раньше
+  $('ev-text').classList.toggle('hidden', !!psrc);
+  evid.classList.toggle('no-hints', !!psrc);
+  // раунд «Персона» — без карты и без ввода года: сразу выбор имени
+  $('ev-k').textContent = isPerson ? 'Историческая персона' : 'Свидетельство эпохи';
+  $('ev-hints').innerHTML = isPerson ? personHints(ev) : ev.hints.map(h => `<li>${h}</li>`).join('');
+  $('st-map').classList.toggle('hidden', isPerson);
+  $('st-year').classList.add('hidden');
+  $('st-who').classList.toggle('hidden', !isPerson);
+  $('reveal').classList.add('hidden');
+  $('rv-paint').innerHTML = '';
+  $('b-next').textContent = game.idx + 1 < game.rounds.length ? 'Следующий раунд →' : 'Итог игры →';
+  clearLayers();
+  if (MODE === 'raster') { if (mapSVG()) { $('m-guess').innerHTML = ''; $('m-truth').innerHTML = ''; } }
+  game.lastTruth = null;
+  $('pin-note').textContent = 'Булавка не поставлена — приблизьте карту и щёлкните.';
+  $('b-map').disabled = true;
+  $('yr').value = 1500; $('yr-num').value = 1500; yearMove(1500);
+  game.stage = isPerson ? 'who' : 'map'; game.guess = null; game.year = null; game.who = null; game.answered = false;
+  $('who-q').innerHTML = isPerson ? '<b>Кто это?</b> Угадайте исторического деятеля по годам жизни и местам'
+                                  : `<b>${ev.whoQ}</b>`;
+  const opts = shuffle(ev.opts.map((o, i) => ({ o, ok: i === ev.ok })));
+  $('who-opts').innerHTML = opts.map(x => `<button class="opt" data-ok="${x.ok ? 1 : 0}" onclick="pickWho(this)">${x.o}</button>`).join('');
+  $('b-answer').disabled = true;
+  if (!isPerson && MODE === 'tiles') setTimeout(() => { if (LM) LM.invalidateSize(); }, 60);
+}
+
+// Карточка раунда «Персона»: ровно 4 позиции — годы жизни, место рождения, место смерти;
+// ни имени, ни титула, ни рода занятий. Подписи согласуются с полом персоны (sex: 'm' | 'f')
+function personHints(ev) {
+  const f = ev.sex === 'f';
+  return [`<li class="years">Годы жизни: ${ev.born_year} — ${ev.died_year}</li>`,
+          `<li>${f ? 'Родилась' : 'Родился'}: ${ev.born_place}</li>`,
+          `<li>${f ? 'Умерла' : 'Умер'}: ${ev.died_place}</li>`].join('');
+}
+
+function toYear() { game.stage = 'year'; $('st-map').classList.add('hidden'); $('st-year').classList.remove('hidden'); }
+function toMap() { game.stage = 'map'; $('st-year').classList.add('hidden'); $('st-map').classList.remove('hidden'); if (MODE === 'tiles') setTimeout(() => { if (LM) LM.invalidateSize(); }, 60); }
+function toWho() {
+  game.stage = 'who'; game.year = +$('yr').value;
+  $('st-year').classList.add('hidden'); $('st-who').classList.remove('hidden');
+}
+function yearMove(v) {                 // слайдер
+  game.year = Math.round(+v);
+  $('yr-v').textContent = yearStr(game.year);
+  $('yr-num').value = game.year;
+}
+function yearTyping(v) {               // набор с клавиатуры: поле НЕ трогаем, только дисплей и слайдер
+  const y = Math.round(+v);
+  if (isNaN(y) || y < 800 || y > 2025) return;
+  game.year = y;
+  $('yr-v').textContent = yearStr(y);
+  $('yr').value = y;
+}
+function yearCommit(v) {               // уход из поля: мягкая коррекция
+  let y = Math.round(+v);
+  if (isNaN(y)) y = game.year || 1500;
+  y = Math.min(Math.max(y, 800), 2025);
+  game.year = y;
+  $('yr-num').value = y;
+  $('yr-v').textContent = yearStr(y);
+  $('yr').value = y;
+}
+function pickWho(el) {
+  document.querySelectorAll('.opt').forEach(o => o.classList.remove('sel'));
+  el.classList.add('sel');
+  game.who = { text: el.textContent, ok: el.dataset.ok === '1' };
+  $('b-answer').disabled = false;
+}
+
+function paintCaption(p) {
+  // Подпись изображения в разборе: три формата —
+  // 1) банковский (caption + source + page-URL статьи history.ru, источник — ссылка);
+  // 2) «caption · Источник: source» без ссылки;
+  // 3) прежний (title — author, museum, ссылка page) для старых вопросов.
+  const parts = [];
+  if (p.caption) parts.push(`<span class="pc-t">${p.caption}</span>`);
+  if (p.source) {
+    parts.push(p.page
+      ? `Источник: <a href="${p.page}" target="_blank" rel="noopener">${p.source}</a>`
+      : `Источник: ${p.source}`);
+  }
+  if (parts.length) return parts.join(' · ');
+  return `<span class="pc-t">${p.title}</span> — ${p.author}, ${p.museum} · ` +
+    `<a href="${p.page}" target="_blank" rel="noopener">о картине на history.ru</a>`;
+}
+
+function answer() {
+  if (!game || game.answered) return;
+  const ev = game.rounds[game.idx];
+  if (ev.type === 'person') { answerPerson(ev); return; }
+  if (!game.guess) return;
+  game.answered = true;
+  let dkm = null;
+  if (MODE === 'tiles') {
+    dkm = Math.round(haversine(game.guess, { lat: ev.lat, lng: ev.lng }));
+  } else if (ev.px != null) {
+    // офлайн-карта: расстояние считаем только для вопросов с откалиброванным пином
+    const dxpx = game.guess.x - ev.px, dypx = game.guess.y - ev.py;
+    dkm = Math.round(Math.hypot(dxpx / (ev.kx || 9), dypx / (ev.ky || 25)) * 111);
+  }
+  // Ответ-город: булавка в радиусе CITY_KM от места — точное попадание (максимум очков),
+  // дальше — прежняя экспонента, но отсчитанная от границы радиуса
+  let pMap = 0;
+  if (dkm != null) pMap = dkm <= CITY_KM ? 1000 : Math.round(1000 * Math.exp(-(dkm - CITY_KM) / 600));
+  const dy = Math.abs(game.year - ev.year);
+  const pYear = Math.round(600 * Math.max(0, 1 - dy / 60));
+  const pWho = game.who.ok ? 400 : 0;
+  const sum = pMap + pYear + pWho;
+  game.total += sum;
+  game.results.push({ title: ev.title, pMap, pYear, pWho, sum, max: EVENT_MAX, type: 'event', paragraph: ev.paragraph });
+
+  $('r-score').textContent = fmt(game.total);
+  $('rv-place').textContent = ev.title;
+  $('rv-year').textContent = yearStr(ev.year);
+  $('rv-who').textContent = ev.opts[ev.ok];
+  $('rv-p-map').textContent = dkm == null ? '+0 · офлайн-карта без расстояния'
+    : dkm <= CITY_KM ? `+${pMap} · точное попадание: в радиусе ${CITY_KM} км от места`
+    : `+${pMap} · ${kmForm(dkm)}`;
+  $('rv-p-year').textContent = `+${pYear} · разница ${dy} ${dy === 1 ? 'год' : (dy < 5 ? 'года' : 'лет')}`;
+  $('rv-p-who').textContent = game.who.ok ? '+400' : '+0';
+  $('rv-whoq-l').textContent = ev.painting ? 'Кто изображён' : 'Кто/что';
+  $('rv-who').style.color = game.who.ok ? 'var(--ok)' : 'var(--bad)';
+  $('rv-expl').textContent = ev.expl;
+  // подпись изображения — только после ответа (до ответа она раскрыла бы правильный ответ)
+  $('rv-paint').innerHTML = ev.painting ? paintCaption(ev.painting) : '';
+  showRef(ev);
+  $('rv-row-ev').classList.remove('hidden');
+  $('rv-row-person').classList.add('hidden');
+  $('st-who').classList.add('hidden');
+  $('reveal').classList.remove('hidden');
+  game.stage = 'done';
+  $('pin-note').innerHTML = `Правильное место отмечено <b>золотой булавкой</b>, пунктирный круг — радиус города (${CITY_KM} км), ваша булавка — синяя.`;
+  $('st-map').classList.remove('hidden');
+
+  if (MODE === 'tiles') {
+    setTimeout(() => {
+      if (!LM) return;
+      LM.invalidateSize();
+      const g = [game.guess.lat, game.guess.lng], t = [ev.lat, ev.lng];
+      truthGroup = L.layerGroup([
+        L.polyline([g, t], { color: '#B8860B', weight: 3, dashArray: '7 6' }),
+        // радиус города: попадание в пунктирный круг — максимум очков
+        L.circle(t, { radius: CITY_KM * 1000, color: '#B8860B', weight: 1.5, opacity: .75, fillColor: '#B8860B', fillOpacity: .07 }),
+        L.marker(t, { icon: pinIcon('#B8860B'), keyboard: false })
+          .bindTooltip(dkm <= CITY_KM ? 'точное попадание' : `${fmt(dkm)} км`, { permanent: true, direction: 'right', offset: [14, 0], className: 'kmTip' }),
+      ]).addTo(LM);
+      LM.fitBounds(L.latLngBounds([g, t]).pad(0.35), { maxZoom: 9 });
+      $('st-map').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  } else if (ev.px == null) {
+    // пин события не откалиброван: линию правды не рисуем, сообщаем в примечании
+    $('pin-note').innerHTML = 'В офлайн-режиме расстояние показывается только для вопросов с откалиброванной точкой на карте.';
+    $('st-map').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else {
+    const dxpx = game.guess.x - ev.px, dypx = game.guess.y - ev.py;
+    // радиус города в единицах офлайн-карты: rx — по горизонтали, ry — по вертикали
+    game.lastTruth = { x: ev.px, y: ev.py, gx: game.guess.x, gy: game.guess.y, km: fmt(dkm),
+      rx: Math.max(CITY_KM * (ev.kx || 9) / 111, 2), ry: Math.max(CITY_KM * (ev.ky || 25) / 111, 2) };
+    redrawDyn();
+    $('st-map').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+// Ссылка «Об этом — § N «Название», книга» — как у событий, так и у персон.
+// У персон места, которых нет в параграфе, взяты из статей энциклопедии history.ru
+// (ev.encyclopedia: позиция → ссылка) — после параграфа идёт ссылка на каждую статью
+function showRef(ev) {
+  const p = ev.paragraph;
+  const link = (url, text) =>
+    `<a href="${url}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${text}</a>`;
+  const urls = [...new Set(Object.values(ev.encyclopedia || {}))];
+  $('rv-ref').classList.toggle('many', urls.length > 0);
+  $('rv-ref').innerHTML =
+    link(p.url, `Об этом — § ${p.num} «${p.title}», ${gradeLabel(ev.grade)}`) +
+    urls.map((url, i) => link(url, `Места — статья в энциклопедии${urls.length > 1 ? ` (${i + 1})` : ''}`)).join('');
+}
+
+// Пояснение после ответа «Персона»: что взято из параграфа учебника, а что — из энциклопедии
+// (ev.encyclopedia перечисляет позиции-места, которых в параграфе нет)
+function personSourceNote(ev) {
+  const enc = ev.encyclopedia || {};
+  const born = 'born_place' in enc, died = 'died_place' in enc;
+  if (!born && !died) return 'Годы жизни, места рождения и смерти — из текста параграфа учебника.';
+  const what = born && died ? 'места рождения и смерти' : (born ? 'место рождения' : 'место смерти');
+  return `Годы жизни — из текста параграфа учебника; ${what} — из энциклопедии history.ru.`;
+}
+
+// Ответ раунда «Персона»: верный — PERSON_MAX, неверный — 0; разбор — верное имя и recap 4 позиций
+function answerPerson(ev) {
+  if (!game.who) return;
+  game.answered = true;             // повторный ответ в раунде заблокирован
+  const pWho = game.who.ok ? PERSON_MAX : 0;
+  game.total += pWho;
+  game.results.push({ title: ev.title, pMap: null, pYear: null, pWho, sum: pWho, max: PERSON_MAX,
+                      type: 'person', paragraph: ev.paragraph });
+  $('r-score').textContent = fmt(game.total);
+  const f = ev.sex === 'f';
+  $('rv-who-p').textContent = ev.name;
+  $('rv-who-p').style.color = game.who.ok ? 'var(--ok)' : 'var(--bad)';
+  $('rv-p-who-p').textContent = `+${pWho}`;
+  $('rv-p-years').textContent = `${ev.born_year} — ${ev.died_year}`;
+  $('rv-p-born-l').textContent = f ? 'Родилась' : 'Родился';
+  $('rv-p-died-l').textContent = f ? 'Умерла' : 'Умер';
+  $('rv-p-born').textContent = `${ev.born_year}, ${ev.born_place}`;
+  $('rv-p-died').textContent = `${ev.died_year}, ${ev.died_place}`;
+  $('rv-expl').textContent = personSourceNote(ev);
+  $('rv-paint').innerHTML = '';
+  $('rv-row-ev').classList.add('hidden');
+  $('rv-row-person').classList.remove('hidden');
+  showRef(ev);
+  $('st-who').classList.add('hidden');
+  $('reveal').classList.remove('hidden');
+  game.stage = 'done';
+}
+
+function nextRound() {
+  game.idx++;
+  if (game.idx < game.rounds.length) showRound();
+  else final();
+}
+
+function final() {
+  $('scr-round').classList.add('hidden');
+  $('scr-final').classList.remove('hidden');
+  // итог — от суммы максимумов фактически сыгранных раундов (событие — EVENT_MAX, персона — PERSON_MAX)
+  const maxTotal = game.results.reduce((s, r) => s + r.max, 0);
+  const pct = game.total / maxTotal * 100;
+  const rank = pct >= 85 ? 'Академик наук' : pct >= 70 ? 'Гвардеец' : pct >= 55 ? 'Стрелец' : pct >= 40 ? 'Летописец' : 'Юный архивариус';
+  $('f-score').textContent = fmt(game.total);
+  $('f-rank').textContent = 'Звание: ' + rank;
+  $('f-note').textContent = pct >= 85 ? 'Такое знание хронологии и географии — уровень олимпиады. В полной версии результат попадёт в онлайн-чемпионат.'
+    : pct >= 70 ? 'Отличная база: эпохи и места вы определяете уверенно.'
+    : pct >= 55 ? 'Хорошее начало! Загляните в параграфы из списка «Что повторить».'
+    : 'Зато теперь понятно, с чего начать: ниже — параграфы учебника, которые стоит перечитать.';
+  $('f-rows').innerHTML = game.results.map((r, i) =>
+    `<tr><td>${i + 1}</td><td>${r.type === 'person' ? 'Персона · ' + r.title : r.title}</td>` +
+    `<td>${r.pMap == null ? '—' : '+' + r.pMap}</td><td>${r.pYear == null ? '—' : '+' + r.pYear}</td>` +
+    `<td>${r.pWho ? '+' + r.pWho : '—'}</td><td><b>${r.sum}</b></td></tr>`).join('');
+  // Что повторить: параграфы раундов, где набрано меньше половины максимума раунда
+  const weak = game.results.filter(r => r.sum < r.max / 2 && r.paragraph);
+  $('f-weak').innerHTML = weak.length
+    ? weak.map(r =>
+        `<div class="wrow"><a href="${r.paragraph.url}" target="_blank" rel="noopener">§ ${r.paragraph.num} «${r.paragraph.title}»</a><span>+${fmt(r.sum)} из ${fmt(r.max)}</span></div>`).join('')
+    : '<div class="wrow-none">Слабых тем нет — отличный результат!</div>';
+}
+
+/* ---------- рейтинг (локальный, в полной версии — онлайн) ---------- */
+const LBKEY = 'chronolog_lb_v1';
+function lbLoad() { try { return JSON.parse(localStorage.getItem(LBKEY)) || []; } catch(e) { return []; } }
+function lbSave(lb) { localStorage.setItem(LBKEY, JSON.stringify(lb)); }
+function saveScore() {
+  const name = ($('lb-name').value || 'Без имени').trim().slice(0, 20);
+  const lb = lbLoad();
+  lb.push({ n: name, s: game.total, d: new Date().toLocaleDateString('ru-RU') });
+  lb.sort((a, b) => b.s - a.s);
+  lbSave(lb);
+  $('lb-name').value = '';
+  showLB();
+}
+function showLB() {
+  ['scr-intro','scr-start','scr-final','scr-round'].forEach(id => $(id).classList.add('hidden'));
+  $('scr-lb').classList.remove('hidden');
+  const lb = lbLoad();
+  $('lb-rows').innerHTML = lb.length
+    ? lb.map((r, i) => `<tr><td>${i + 1}</td><td>${r.n}</td><td>${fmt(r.s)}</td><td>${r.d}</td></tr>`).join('')
+    : '<tr><td colspan="4">Пока пусто — сыграйте и впишите своё имя.</td></tr>';
+}
+function hideLB() { $('scr-lb').classList.add('hidden'); $('scr-start').classList.remove('hidden'); }
+function clearLB() { localStorage.removeItem(LBKEY); showLB(); }
+
+/* ---------- обложки учебников на фоне (История России, history.ru) ---------- */
+const COVERS = /*__COVERS__*/;
+const PAINTINGS = /*__PAINTINGS__*/;   // картины-вопросы (data URI); ключ — имя файла без расширения
+function initCovers() {
+  const box = $('covers');
+  const spots = [[2,4,-8],[87,3,7],[73,64,-5],[4,72,8],[90,38,-10],[42,82,9],[24,26,-13],[63,8,11]];
+  COVERS.forEach((src, i) => {
+    const [x, y, rot] = spots[i % spots.length];
+    const d = document.createElement('div');
+    d.className = 'cover';
+    d.style.left = x + '%'; d.style.top = y + '%';
+    d.style.transform = `rotate(${rot}deg)`;
+    const img = document.createElement('img');
+    img.src = src; img.alt = '';
+    d.appendChild(img);
+    box.appendChild(d);
+  });
+}
+
+/* ---------- иконки-символы (SVG) ---------- */
+const ICONS = {
+  sword: `<svg viewBox="0 0 84 84" width="84" height="84"><g fill="none" stroke="#2E7099" stroke-width="3" stroke-linecap="round"><path d="M20 64 L58 26 M58 26 l8-8 M62 34 l6-6 M52 20 l10-10 6 6-10 10z"/><path d="M22 50 l12 12 M16 68 l10-10 M12 72 l6-6"/></g><circle cx="66" cy="18" r="3" fill="#2E7099"/></svg>`,
+  cross: `<svg viewBox="0 0 84 84" width="84" height="84"><g fill="none" stroke="#2E7099" stroke-width="3.5" stroke-linecap="round"><path d="M42 14 v56 M26 32 h32"/></g><path d="M30 70 h24 l-4 8 h-16z" fill="#2E7099" opacity=".7"/></svg>`,
+  tower: `<svg viewBox="0 0 84 84" width="84" height="84"><g fill="none" stroke="#2E7099" stroke-width="3" stroke-linecap="round"><path d="M30 70 v-30 h24 v30 M26 40 h32 M30 40 v-10 M54 40 v-10 M38 70 v-16 h8 v16"/><path d="M42 26 v-8"/></g><circle cx="42" cy="14" r="3" fill="#2E7099"/></svg>`,
+  flag: `<svg viewBox="0 0 84 84" width="84" height="84"><g fill="none" stroke="#2E7099" stroke-width="3" stroke-linecap="round"><path d="M28 70 v-52 M28 20 c10-6 18 6 28 0 v16 c-10 6-18-6-28 0"/></g></svg>`,
+  ship: `<svg viewBox="0 0 84 84" width="84" height="84"><g fill="none" stroke="#2E7099" stroke-width="3" stroke-linecap="round"><path d="M18 54 h48 l-8 12 h-32z M42 50 v-30 M42 24 l20 22 h-20z"/></g><path d="M12 70 c8 6 18-4 28 2 s18-4 26 0" fill="none" stroke="#2E7099" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+  scroll: `<svg viewBox="0 0 84 84" width="84" height="84"><g fill="none" stroke="#2E7099" stroke-width="3" stroke-linecap="round"><path d="M24 18 h30 a6 6 0 0 1 6 6 v36 a6 6 0 0 1-6 6 h-30 M24 18 a6 6 0 0 0-6 6 v36 a6 6 0 0 0 6 6"/><path d="M30 32 h22 M30 42 h22 M30 52 h14"/></g></svg>`,
+  rocket: `<svg viewBox="0 0 84 84" width="84" height="84"><g fill="none" stroke="#2E7099" stroke-width="3" stroke-linecap="round"><path d="M42 12 c10 10 12 26 4 40 h-8 c-8-14-6-30 4-40z"/><path d="M38 52 l-8 12 M46 52 l8 12"/><circle cx="42" cy="30" r="6"/></g></svg>`,
+  fortress: `<svg viewBox="0 0 84 84" width="84" height="84"><g fill="none" stroke="#2E7099" stroke-width="3" stroke-linecap="round"><path d="M20 70 v-34 M32 70 v-34 M52 70 v-34 M64 70 v-34 M20 36 h44 M20 36 v-10 h8 v10 M44 26 v-10 h8 v10 M64 26 v-10 h8 v10 M32 70 v-14 h8 v14"/></g></svg>`,
+  column: `<svg viewBox="0 0 84 84" width="84" height="84"><g fill="none" stroke="#2E7099" stroke-width="3" stroke-linecap="round"><path d="M28 68 h28 M30 64 h24 M32 64 v-30 M40 64 v-30 M48 64 v-30 M52 64 v-30 M26 30 h32 M24 18 h36 M28 18 v12 M56 18 v12"/></g><circle cx="42" cy="12" r="3" fill="#2E7099"/></svg>`,
+  person: `<svg viewBox="0 0 84 84" width="84" height="84"><g fill="none" stroke="#2E7099" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="42" cy="27" r="13"/><path d="M17 71 c3-17 12-25 25-25 s22 8 25 25z"/></g></svg>`,
+};
+
+/* ---------- инициализация ---------- */
+initTiles();
+initCovers();
+initGrades();
+</script>
+</body>
+</html>

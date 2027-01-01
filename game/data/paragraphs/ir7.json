@@ -1,0 +1,176 @@
+[
+ {
+  "num": "1-2",
+  "title": "Россия в 1533–1547 гг.",
+  "slug": "rossiya-v-1533-1547-gg",
+  "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/rossiya-v-1533-1547-gg"
+ },
+ {
+  "num": "3-4",
+  "title": "Начало царствования Ивана IV",
+  "slug": "nachalo-carstvovaniya-ivana-iv",
+  "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/nachalo-carstvovaniya-ivana-iv"
+ },
+ {
+  "num": "5-6",
+  "title": "Русское общество в XVI в.",
+  "slug": "russkoe-obshchestvo-v-xvi-v",
+  "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/russkoe-obshchestvo-v-xvi-v"
+ },
+ {
+  "num": "7-8",
+  "title": "Военные реформы Ивана IV и Избранной рады",
+  "slug": "voennye-reformy-ivana-iv-i-izbrannoy-rady",
+  "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/voennye-reformy-ivana-iv-i-izbrannoy-rady"
+ },
+ {
+  "num": "9",
+  "title": "Наследники Золотой Орды в середине XVI в.",
+  "slug": "nasledniki-zolotoy-ordy-v-seredine-xvi-v",
+  "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/nasledniki-zolotoy-ordy-v-seredine-xvi-v"
+ },
+ {
+  "num": "10-11",
+  "title": "Присоединение Поволжья. Начало Ливонской войны",
+  "slug": "prisoedinenie-povolzhya-nachalo-livonskoy-voyny",
+  "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/prisoedinenie-povolzhya-nachalo-livonskoy-voyny"
+ },
+ {
+  "num": "12-13",
+  "title": "Падение Избранной рады и введение опричнины",
+  "slug": "padenie-izbrannoy-rady-i-vvedenie-oprichniny",
+  "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/padenie-izbrannoy-rady-i-vvedenie-oprichniny"
+ },
+ {
+  "num": "14-15",
+  "title": "Завершение эпохи Ивана Грозного",
+  "slug": "zavershenie-epohi-ivana-groznogo",
+  "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/zavershenie-epohi-ivana-groznogo"
+ },
+ {
+  "num": "16-17",
+  "title": "Россия при царе Фёдоре Ивановиче",
+  "slug": "rossiya-pri-care-fedore-ivanoviche",
+  "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/rossiya-pri-care-fedore-ivanoviche"
+ },
+ {
+  "num": "18",
+  "title": "Развитие культуры в XVI в.",
+  "slug": "razvitie-kultury-v-xvi-v",
+  "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/razvitie-kultury-v-xvi-v"
+ },
+ {
+  "num": "19",
+  "title": "Духовная жизнь общества в XVI в.",
+  "slug": "duhovnaya-zhizn-obshchestva-v-xvi-v",
+  "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/duhovnaya-zhizn-obshchestva-v-xvi-v"
+ },
+ {
+  "num": "20",
+  "title": "В преддверии грозных испытаний: кризис власти и общества на рубеже XVI–XVII вв.",
+  "slug": "v-preddverii-groznyh-ispytaniy-krizis-vlasti-i-obshchestva-na-rubezhe-xvi-xvii-vv",
+  "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/v-preddverii-groznyh-ispytaniy-krizis-vlasti-i-obshchestva-na-rubezhe-xvi-xvii-vv"
+ },
+ {
+  "num": "21-22",
+  "title": "Начало Смуты. Самозванец на троне",
+  "slug": "nachalo-smuty-samozvanec-na-trone",
+  "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/nachalo-smuty-samozvanec-na-trone"
+ },
+ {
+  "num": "23-24",
+  "title": "Апогей Смуты. «Всеконечное разорение»",
+  "slug": "apogey-smuty-vsekonechnoe-razorenie",
+  "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/apogey-smuty-vsekonechnoe-razorenie"
+ },
+ {
+  "num": "25-26",
+  "title": "Спасители Отечества",
+  "slug": "spasiteli-otechestva",
+  "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/spasiteli-otechestva"
+ },
+ {
+  "num": "27-28",
+  "title": "Завершение Смуты и иностранной интервенции",
+  "slug": "zavershenie-smuty-i-inostrannoy-intervencii",
+  "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/zavershenie-smuty-i-inostrannoy-intervencii"
+ },
+ {
+  "num": "29-30",
+  "title": "«Куда соха ходила…» Социально-экономическое развитие России в XVII в.",
+  "slug": "kuda-soha-hodila-socialno-ekonomicheskoe-razvitie-rossii-v-xvii-v",
+  "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/kuda-soha-hodila-socialno-ekonomicheskoe-razvitie-rossii-v-xvii-v"
+ },
+ {
+  "num": "31",
+  "title": "Сословия в XVII в.: служивые люди и духовенство",
+  "slug": "sosloviya-v-xvii-v-verhi-obshchestva",
+  "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/sosloviya-v-xvii-v-verhi-obshchestva"
+ },
+ {
+  "num": "32",
+  "title": "Сословия в XVII в.: крестьяне, купцы, посадские и ясачные люди",
+  "slug": "sosloviya-v-xvii-v-nizy-obshchestva",
+  "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/sosloviya-v-xvii-v-nizy-obshchestva"
+ },
+ {
+  "num": "33-34",
+  "title": "Государственное устройство России в XVII в.",
+  "slug": "gosudarstvennoe-ustroystvo-rossii-v-xvii-v",
+  "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/gosudarstvennoe-ustroystvo-rossii-v-xvii-v"
+ },
+ {
+  "num": "35",
+  "title": "Внутренняя политика царя Алексея Михайловича",
+  "slug": "vnutrennyaya-politika-carya-alekseya-mihaylovicha",
+  "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/vnutrennyaya-politika-carya-alekseya-mihaylovicha"
+ },
+ {
+  "num": "36-37",
+  "title": "«Государство правит по своей воле…» На путях к абсолютной монархии",
+  "slug": "gosudarstvo-pravit-po-svoey-vole-na-putyah-k-absolyutnoy-monarhii",
+  "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/gosudarstvo-pravit-po-svoey-vole-na-putyah-k-absolyutnoy-monarhii"
+ },
+ {
+  "num": "38-39",
+  "title": "Русская церковь в XVII в.",
+  "slug": "russkaya-cerkov-v-xvii-v",
+  "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/russkaya-cerkov-v-xvii-v"
+ },
+ {
+  "num": "40-41",
+  "title": "Социальное противостояние в XVII в.",
+  "slug": "socialnoe-protivostoyanie-v-xvii-v",
+  "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/socialnoe-protivostoyanie-v-xvii-v"
+ },
+ {
+  "num": "42-43",
+  "title": "Внешняя политика России в XVII в.",
+  "slug": "vneshnyaya-politika-rossii-v-xvii-v",
+  "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/vneshnyaya-politika-rossii-v-xvii-v"
+ },
+ {
+  "num": "44",
+  "title": "«Встречь солнцу». Освоение Сибири и Дальнего Востока",
+  "slug": "vstrech-solncu-osvoenie-sibiri-i-dalnego-vostoka",
+  "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/vstrech-solncu-osvoenie-sibiri-i-dalnego-vostoka"
+ },
+ {
+  "num": "45",
+  "title": "Внутренняя политика царя Фёдора Алексеевича",
+  "slug": "vnutrennyaya-politika-carya-fedora-alekseevicha",
+  "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/vnutrennyaya-politika-carya-fedora-alekseevicha"
+ },
+ {
+  "num": "46-47",
+  "title": "Культура России в XVII в.",
+  "slug": "kultura-rossii-v-xvii-v",
+  "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/kultura-rossii-v-xvii-v"
+ },
+ {
+  "num": "48",
+  "title": "Мир человека в XVII в.",
+  "slug": "mir-cheloveka-v-xvii-v",
+  "url": "https://history.ru/teacher/istoriya-rossii-v-1533-konce-xvii-v/mir-cheloveka-v-xvii-v"
+ }
+]
